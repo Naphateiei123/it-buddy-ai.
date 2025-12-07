@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naphat Discord Hub</title>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    /* Reset พื้นฐาน */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a { text-decoration: none; color: inherit; }
+    body {
+        background: #0d0f18;
+        font-family: 'Poppins', sans-serif;
+        color: white;
+        overflow-x: hidden;
+        line-height: 1.5;
+    }
+
+    #backgroundCanvas {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 80px auto;
+        padding: 40px 30px;
+        text-align: center;
+        background: rgba(20, 22, 40, 0.7);
+        border-radius: 25px;
+        box-shadow: 0 0 30px rgba(88, 101, 242, 0.5);
+        backdrop-filter: blur(15px);
+        animation: fadeIn 1.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo-big {
+        width: 120px;
+        filter: drop-shadow(0 0 25px rgba(88, 101, 242, 0.8));
+        animation: pulse 3s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+        100% { transform: scale(1); }
+    }
+
+    .title {
+        margin-top: 15px;
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-shadow: 0 0 15px rgba(88,101,242,0.7);
+    }
+
+    .btn {
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        border: none;
+        margin-top: 18px;
+        font-size: 17px;
+        font-weight: 600;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        background: rgba(255,255,255,0.08);
+        color: white;
+        transition: all 0.25s ease;
+    }
+
+    .btn img { height: 28px; }
+    .btn:hover {
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 0 25px rgba(255,255,255,0.35);
+        background: rgba(255,255,255,0.12);
+    }
+
+    .btn span { position: relative; z-index: 2; }
+    .btn::before {
+        content: "";
+        position: absolute;
+        width: 140%;
+        height: 300%;
+        top: -100%;
+        left: -20%;
+        background: linear-gradient(120deg, #5865f2, #3b2cff, #00ffe7);
+        animation: rotateGlow 4s linear infinite;
+        opacity: 0.3;
+        transition: opacity 0.3s ease;
+    }
+
+    @keyframes rotateGlow {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Chat preview style ปรับให้กลืนกับโทนเว็บ */
+    .chat-preview {
+        background: rgba(28, 30, 45, 0.85);
+        border-radius: 20px;
+        padding: 25px;
+        margin-top: 35px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .chat-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #a5b0ff;
+        margin-bottom: 18px;
+        text-shadow: 0 0 8px rgba(88,101,242,0.6);
+    }
+
+    .message { display: flex; margin: 15px 0; }
+    .pfp { width: 46px; height: 46px; border-radius: 50%; background-size: cover; background-position: center; flex-shrink: 0; margin-right: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.4); }
+    .pfp.user { background-image: url('https://cdn-icons-png.flaticon.com/512/847/847969.png'); }
+    .pfp.bot { background-image: url('https://scontent.futp1-2.fna.fbcdn.net/v/t39.30808-6/309223722_468035368696309_4943785717545898594_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=a5f93a&_nc_ohc=WU7Ph4ViVAAQ7kNvwEQ5pFS&_nc_oc=Admrwb-XvgowTasMDw5yNHCGtZ5ykTwML4BkzalvK9UjpgJJyMGUwtMl0AGj05vJY7o&_nc_zt=23&_nc_ht=scontent.futp1-2.fna&_nc_gid=7hAlcc6ScbdLW6D1kLzSOA&oh=00_AflFB35DSGancUaub_T323TikZQGJBUVHScGJK8aXmYjkA&oe=693B1A91'); }
+
+    .bubble {
+        background: #1f2035;
+        padding: 12px 16px;
+        border-radius: 14px;
+        line-height: 1.5;
+        max-width: 75%;
+        font-size: 0.95rem;
+        box-shadow: 0 0 12px rgba(0,0,0,0.25);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .bubble.bot {
+        background: #26274d;
+        border-left: 4px solid #5865f2;
+    }
+
+    .credit-box {
+        margin-top: 35px;
+        padding: 25px;
+        border-radius: 20px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255,255,255,0.15);
+        box-shadow: inset 0 0 15px rgba(255,255,255,0.1);
+    }
+
+    .credit-title { font-size: 21px; font-weight: 700; margin-bottom: 12px; color: #a5b0ff; }
+    .credit-name {
+        padding: 10px;
+        margin: 6px 0;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.2);
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.2s ease;
+    }
+
+    .credit-name:hover {
+        transform: scale(1.05);
+        background: rgba(255,255,255,0.12);
+        box-shadow: 0 0 18px rgba(88,101,242,0.6);
+    }
+
+    footer {
+        margin-top: 25px;
+        opacity: 0.6;
+        font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 500px) {
+        .container { padding: 30px 20px; }
+        .title { font-size: 28px; }
+        .chat-title { font-size: 18px; }
+        .btn { font-size: 15px; padding: 14px; }
+        .bubble { max-width: 90%; }
+    }
+</style>
+</head>
+
+<body>
+
+<canvas id="backgroundCanvas"></canvas>
+
+<div class="container">
+
+    <!-- Discord Logo -->
+    <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg" class="logo-big" alt="Discord Logo">
+    <div class="title">It Buddy Discord</div>
+
+    <a href="https://play.google.com/store/apps/details?id=com.discord" target="_blank">
+        <button class="btn btn-play">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play">
+            <span>ดาวน์โหลด Discord (Play Store)</span>
+        </button>
+    </a>
+
+    <a href="https://discord.gg/sJKXQ7z8y4" target="_blank">
+        <button class="btn btn-discord">
+            <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg" alt="Discord">
+            <span>เข้าดิสคอร์ดของเรา</span>
+        </button>
+    </a>
+
+    <a href="https://www.facebook.com/share/17n4NnXbms/" target="_blank">
+        <button class="btn btn-facebook">
+            <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" alt="Facebook">
+            <span>เทคโนโลยีสารสนเทศ (Fanpage)</span>
+        </button>
+    </a>
+
+    <!-- Chat Preview / ตัวอย่าง It Buddy AI -->
+    <div class="chat-preview">
+        <div class="chat-title">ตัวอย่าง It Buddy AI</div>
+        <div class="message">
+            <div class="pfp user"></div>
+            <div class="bubble">ฮัลโหลบอท ช่วยตอบแบบนุ่มๆ ให้เข้าใจง่ายได้ไหม?</div>
+        </div>
+
+        <div class="message">
+            <div class="pfp bot"></div>
+            <div class="bubble bot">ได้เลย! ฉันจะตอบให้ชัดเจนและอ่านสบายที่สุด 😊</div>
+        </div>
+
+        <div class="message">
+            <div class="pfp user"></div>
+            <div class="bubble">ดีเลย งั้นช่วยเล่าให้ฟังว่าทำอะไรได้บ้าง?</div>
+        </div>
+
+        <div class="message">
+            <div class="pfp bot"></div>
+            <div class="bubble bot">ฉันช่วยจัดการข้อความ วิเคราะห์ข้อมูล เขียนโค้ด ช่วยงานดิสคอร์ด และอีกเยอะมาก ✨</div>
+        </div>
+    </div>
+
+    <!-- Credit -->
+    <div class="credit-box">
+        <div class="credit-title">ผู้จัดทำ</div>
+        <div class="credit-name">・ นายณภัทร ศรีบุญเรือง</div>
+        <div class="credit-name">・ นายพีรภัทร ยะอนันต์</div>
+    </div>
+
+    <footer>© 2025 Naphat | Discord Community Hub</footer>
+</div>
+
+<script>
+    const canvas = document.getElementById("backgroundCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    const particles = [];
+    for (let i = 0; i < 70; i++) {
+        particles.push({
+            x: Math.random()*w,
+            y: Math.random()*h,
+            r: Math.random()*3 + 1,
+            vx: (Math.random() - 0.5)*0.8,
+            vy: (Math.random() - 0.5)*0.8
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0,0,w,h);
+
+        particles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+            ctx.fillStyle = "rgba(88,101,242,0.8)";
+            ctx.fill();
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+        });
+
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+
+    window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    });
+</script>
+
+</body>
+</html>
